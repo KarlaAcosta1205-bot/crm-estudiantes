@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Estudiante {
+  id              String   @id @default(uuid())
+  nombreCompleto  String
+  email           String   @unique
+  telefono        String?
+  tipoDocumento   String
+  numeroDocumento String   @unique
+  fechaNacimiento DateTime?
+  direccion       String?
+  estado          String   @default("Activo")
+  fechaRegistro   DateTime @default(now())
+  notas           String?
+
+  solicitudes     Solicitud[]
+  documentos      Documento[]
+
+  @@map("estudiantes")
+}
+
+model Solicitud {
+  id                String   @id @default(uuid())
+  estudianteId      String
+  tipoSolicitud     String
+  estado            String   @default("Pendiente")
+  descripcion       String?
+  fechaCreacion     DateTime @default(now())
+  fechaActualizacion DateTime @updatedAt
+
+  estudiante        Estudiante @relation(fields: [estudianteId], references: [id])
+  documentos        Documento[]
+
+  @@map("solicitudes")
+}
+
+model Documento {
+  id            String   @id @default(uuid())
+  estudianteId  String?
+  solicitudId   String?
+  nombreArchivo String
+  nombreGuardado String
+  tipoArchivo   String
+  tamanoBytes   Int
+  ruta          String
+  fechaSubida   DateTime @default(now())
+
+  estudiante    Estudiante? @relation(fields: [estudianteId], references: [id])
+  solicitud     Solicitud?  @relation(fields: [solicitudId], references: [id])
+
+  @@map("documentos")
+}
